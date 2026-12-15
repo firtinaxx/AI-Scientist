@@ -338,8 +338,11 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     learning_rate = 1e-3 if dataset == "shakespeare_char" else 5e-4
     max_iters = 5000 if dataset == "shakespeare_char" else 100000
     if not torch.cuda.is_available():
-        # CPU fallback: shorter run so experiments finish in reasonable time
-        max_iters = int(os.environ.get("AI_SCIENTIST_CPU_ITERS", 500))
+        # CPU fallback: much smaller budget so experiments finish in reasonable time
+        max_iters = int(os.environ.get("AI_SCIENTIST_CPU_ITERS", 200))
+        batch_size = 16
+        eval_iters = 20
+        eval_interval = 50
     weight_decay = 1e-1
     beta1 = 0.9
     beta2 = 0.99  # make a bit bigger because number of tokens per iter is small
@@ -347,6 +350,8 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     # learning rate decay settings
     decay_lr = True  # whether to decay the learning rate
     warmup_iters = 100 if dataset == "shakespeare_char" else 200
+    if not torch.cuda.is_available():
+        warmup_iters = 20
     lr_decay_iters = max_iters  # make equal to max_iters usually
     min_lr = 1e-4 if dataset == "shakespeare_char" else 5e-5
     # DDP settings
