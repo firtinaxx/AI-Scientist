@@ -337,6 +337,9 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     # adamw optimizer
     learning_rate = 1e-3 if dataset == "shakespeare_char" else 5e-4
     max_iters = 5000 if dataset == "shakespeare_char" else 100000
+    if not torch.cuda.is_available():
+        # CPU fallback: shorter run so experiments finish in reasonable time
+        max_iters = int(os.environ.get("AI_SCIENTIST_CPU_ITERS", 500))
     weight_decay = 1e-1
     beta1 = 0.9
     beta2 = 0.99  # make a bit bigger because number of tokens per iter is small
@@ -349,13 +352,13 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     # DDP settings
     backend = "nccl"  # 'nccl', 'gloo', etc.
     # system
-    device = "cuda"  # Always use CUDA
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = (
         "bfloat16"
         if torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-        else "float16"
+        else ("float16" if torch.cuda.is_available() else "float32")
     )  # 'float32', 'bfloat16', or 'float16', the latter will auto implement a GradScaler
-    compile = True  # do not torch compile the model on macbooks
+    compile = torch.cuda.is_available()  # skip torch.compile on CPU
 
     # various inits, derived attributes, I/O setup
     # if not ddp, we are running on a single gpu, and one process

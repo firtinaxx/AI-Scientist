@@ -12,6 +12,9 @@ MAX_NUM_TOKENS = 4096
 
 AVAILABLE_LLMS = [
     # Anthropic models
+    "claude-sonnet-5-5",
+    "claude-opus-5-5",
+    "claude-haiku-5-5",
     "claude-3-5-sonnet-20240620",
     "claude-3-5-sonnet-20241022",
     # OpenAI models
